@@ -17,9 +17,9 @@
 \usepackage{float}        % 図表の位置を調整 [H]など
 \usepackage{siunitx}      % 単位をきれいに表示 \SI{100}{\kilo\gram}など
 \usepackage{ascmac}       % itemboxなどの囲み枠
-\usepackage{amsmath}
 \usepackage{amssymb}      % 数学記号 (\becauseなど)
 \numberwithin{equation}{section}
+\usetikzlibrary{arrows.meta, decorations.markings, positioning}
 % --- その他 ---
 \parindent = 0pt % 全体の段落開始時のインデントをなくす
 \newcommand{\intinf}{\int_{-\infty}^\infty}
@@ -30,7 +30,16 @@
     \vspace{1ex} % 上部の余白（お好みで調整）
     \par\footnotesize\noindent\textbf{【注】}
 }{
-    \par\vspace{1ex} % 下部の余白
+    % 注の終わりを示す』を最終行の右端に置く(行に余裕がなければ次行の右端へ)
+    {\ifhmode\unskip\fi\nobreak\hfil\penalty50\hskip1em\null\nobreak\hfil\textbf{』}%
+     \parfillskip=0pt\finalhyphendemerits=0\par}
+    \vspace{1ex} % 下部の余白
+}
+\tikzset{
+  ccw arrow/.style={
+    postaction={decorate},
+    decoration={markings, mark=at position #1 with {\arrow{Straight Barb[length=2.5mm, width=3mm]}}}
+  }
 }
 % --- ハイパーリンク関連 (できるだけ最後に読み込む) ---
 \usepackage[
@@ -44,7 +53,6 @@
     urlcolor=blue
 ]{hyperref}
 \usepackage{pxjahyper} % hyperrefの日本語文字化け対策
-\usepackage{amsmath, amssymb}
 \usepackage[many]{tcolorbox} % manyオプションでskinsやtheoremsなどを一括読み込み
 
 % tcolorboxを用いた新しい定理環境の定義
@@ -65,7 +73,7 @@
 % 2. 各環境の定義（色のみ個別設定）
 % ==========================================
 
-% --- 定理 (Theorem) : グレー系 ---
+% --- 定理 (Theorem) : レッド系 ---
 \newtcbtheorem[number within=section]{mythm}{Theorem}{
     myboxstyle,
     colframe=red!75!black,           % 枠線の色（赤系に合わせて変更）
@@ -103,14 +111,521 @@
 
 \begin{document}
 
-\title{テスト文書}
+\title{ゼミ資料}
 \author{小武}
 \date{\today}
 \maketitle
-\section{はじめに}
+\section{15章非可換ゲージ理論}
+ここでは今までやってきたQEDを$U(1)$ゲージ理論として捉え直し、それを一般の非可換なゲージ理論へ拡張することを目的とする。
+ゲージ不変性を基本原理としてどのように記述していくかを見ていくことにする。
+\subsection{The Geometry of Gauge Invariance}
+QEDのラグランジアンはゲージ変換に対して不変である。
+このゲージ変換というのは時空の各点における局所的な位相変換のことである。前に登場した時は、QEDのラグランジアンが与えられて、あたかも偶発的にゲージ変換という変換に対して、対称性が成り立っているように見えたが、これは本質的な見方ではない。
+むしろ、ゲージ変換に対する不変性をラグランジアンに対する基本的な原理として捉えるべきである。
+この見方をするために、理論を捉え直してみよう。
+\\
+複素数に値を取るようなDirac場$\psi(x)$ を考える。
+位相変換に対して理論は不変であって欲しい。つまり、
+\begin{align}
+    \psi(x) \to e^{i\alpha(x)} \psi(x)
+\end{align}
+に対して不変な理論を構成していく。
+ここで、$\alpha(x)$は時空の各点で独立にとるような実数値関数である。すなわち、局所的な位相変換を考えていることになる。\\
+この変換に対して不変なラグランジアンのtermを考えよう。まず、mass termは
+\begin{align}
+    m \bar{\psi}(x) \psi(x)
+\end{align}
+で与えられるが、これは位相変換に対して不変であることが確認できる。
+\\
+問題であるのは微分がかかってくるようなtermである。微分とは無限小だけ離れた二つの点での場の値を比べる操作であるが、無限小だけ離れた点どうしでも位相変換は独立に行われるため、微分項はそのままでは不変にならない。
+このことを式で書くと次のようになる。
+\begin{align}
+    n^\mu\partial_\mu \psi(x)=\lim_{\epsilon \to 0} \frac{\psi(x+\epsilon n)-\psi(x)}{\epsilon}
+\end{align}
+このままでは$\psi(x+\epsilon n)$と$\psi(x)$がそれぞれ異なる位相変換を受けてしまう。
+このために、二つの変換の違いを補正するようなfactorを導入する必要がある。
+その最も簡単な方法は次のように変換するスカラーの$U(y,x)$を導入することである。
+\begin{align}
+    U(y,x)\to e^{i\alpha (y)}U(y,x)e^{-i\alpha(x)}\label{comparator}
+\end{align}
+また、同一点では$U(x,x)=1$であって欲しい。
+さらに$U$はpure phaseであるとし、$U(x,y)^\dagger = U(y,x)$を課す。すなわち
+\begin{align}
+    U(y,x) = e^{i\phi(y,x)}, \qquad \phi(x,y) = -\phi(y,x)
+\end{align}
+と書ける。
+これで、$\psi(y)$と$U(y,x)\psi(x)$は同じ位相変換を受けることになり、局所的な位相変換に対して不変な組を作れそうである。
+\\
+この$U(y,x)$も考慮して書いた微分を共変微分といい、次のような形で表される。
+\begin{align}
+   n^\mu D_\mu \psi(x) = \lim_{\epsilon \to 0} \frac{\psi(x+\epsilon n)-U(x+\epsilon n ,x)\psi(x)}{\epsilon}
+\end{align}
+無限小だけ離れた2点の$U$を考えよう。$U(x,x)=1$で、$U$は引数について滑らかであるとすると、$\epsilon$について次のように展開できる。
+\begin{align}
+    U(x+\epsilon n, x) = 1 - ie \epsilon n^\mu A_\mu(x) + \mathcal{O}(\epsilon^2)\label{infinitesimal U}
+\end{align}
+ここでは1次の係数としてベクトル場$A_\mu(x)$を導入している。
+$A_\mu(x)$は無限小だけ離れた2点の位相を比べる役割を果たしており、接続 (connection) と呼ばれる。これを共変微分の定義に代入すると、共変微分は次の表式をとる。
+\begin{align}
+        D_\mu\psi(x)=\partial_\mu\psi(x)+i eA_\mu(x)\psi(x)
+\end{align}
+\eqref{infinitesimal U}式を\eqref{comparator}式に代入するとベクトル場$A_\mu(x)$のゲージ変換則が導かれる。すなわち、
+\begin{align}
+    A_\mu(x) \to A_\mu(x) - \frac{1}{e} \partial_\mu \alpha(x)
+\end{align}
+\begin{note}
+これを計算で確認しておこう。
+\begin{align}
+    e^{i\alpha(x+\epsilon n)} U(x+\epsilon n, x) e^{-i\alpha(x)} &= e^{i\alpha(x+\epsilon n)} \left( 1 - ie \epsilon n^\mu A_\mu(x) + \mathcal{O}(\epsilon^2) \right) e^{-i\alpha(x)} \\
+    &= \left(1 + i\epsilon n^\mu \partial_\mu\alpha(x)\right)\left( 1 - ie \epsilon n^\mu A_\mu(x)\right) + \mathcal{O}(\epsilon^2) \\
+    &= 1 - ie \epsilon n^\mu \left( A_\mu(x) - \frac{1}{e} \partial_\mu \alpha(x) \right) + \mathcal{O}(\epsilon^2)
+\end{align}
+よって、ゲージ場のゲージ変換則が確認できた。
+\end{note}
+もちろん、これらによって$D_\mu \psi(x)$の変換則も確認することができる。
+\begin{align}
+    D_\mu\psi(x) \to& \qty[\partial_\mu + i e \qty(A_\mu(x) - \frac{1}{e} \partial_\mu \alpha(x))] e^{i\alpha(x)} \psi(x) \\=& e^{i\alpha(x)} D_\mu\psi(x)
+\end{align}
+つまり、局所的なゲージ変換に対して、不変な理論を構成しようとすると微分だけでは不十分であり、共変微分を導入する必要がある。
+\\
+より一般に局所的なゲージ変換に対して不変なラグランジアンを構成してみよう。
+まずはゲージ場$A_\mu(x)$のkinetic termを考える。$A_\mu(x)$とその微分のみに依存するような局所的な
+ゲージ変換に対して不変であり、$\psi$が入らないようなものを考えれば良い。\\
+$U(y,x)$に着目してみよう。$U$がpure phaseであり、その無限小変換に対する応答が接続$A_\mu(x)$を通じて表されることを考えると、$U$を次のように書き直すことができる。
+\begin{align}
+    U(x+\epsilon n,x)=\exp(-ie\epsilon n^\mu A_\mu\qty(x+\frac{\epsilon n}{2}))\label{U exp}
+\end{align}
+\begin{note}
+なぜ中点で評価するのかを説明する。
+$U(y,x)=e^{i\phi(y,x)}$ と書くと、条件 $U(x,y)^\dagger=U(y,x)$ は
+\[
+    \phi(x,y)=-\phi(y,x)
+\]
+となる。つまり $x$ と $y$ を入れ替えると位相の符号が反転する。
+$\phi$ を 2 点の中点 $\bar x=\frac{x+y}{2}$ と差 $\Delta=y-x$ の関数と見ると、$x\leftrightarrow y$ の入れ替えでは $\bar x$ はそのままで $\Delta\to-\Delta$ となるので、$\phi$ は $\Delta$ の奇関数でなければならない。よって
+\[
+    \phi=-e\,\Delta^\mu A_\mu(\bar x)+\mathcal O(\Delta^3)
+\]
+であり、中点のまわりで展開すれば $\Delta^2$ の項は現れず、誤差は自動的に $\mathcal O(\epsilon^3)$ になる。
+\end{note}
+この表式を用いて、時空中の小さな正方形を一周するような経路を考えそれらのcomparatorを繋ぎ合わせたものを定義する。
+\begin{align}
+    \mathbf{U}(x) &\equiv U(x, x + \epsilon\hat{2}) U(x + \epsilon\hat{2}, x + \epsilon\hat{1} + \epsilon\hat{2}) \\
+    &\quad \times U(x + \epsilon\hat{1} + \epsilon\hat{2}, x + \epsilon\hat{1}) U(x + \epsilon\hat{1}, x).
+\end{align}
 
-\bibliographystyle{unsrturl}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    plaquette/.style={
+        thick,
+        postaction={decorate},
+        decoration={
+            markings,
+            mark=at position 0.5 with {\arrow{Stealth[length=2.2mm, width=1.5mm]}}
+        }
+    },
+    vertex/.style={fill, circle, inner sep=1.8pt}
+]
+    % 頂点
+    \node[vertex, label={[label distance=-1pt]below left:$x$}] (v00) at (0, 0) {};
+    \node[vertex, label={[label distance=-1pt]below right:$x + \epsilon\hat{1}$}] (v10) at (2.2, 0) {};
+    \node[vertex] (v11) at (2.2, 2.2) {};
+    \node[vertex, label={[label distance=-1pt]above left:$x + \epsilon\hat{2}$}] (v01) at (0, 2.2) {};
+
+    % 辺（反時計回り）
+    \draw[plaquette] (v00) -- (v10);
+    \draw[plaquette] (v10) -- (v11);
+    \draw[plaquette] (v11) -- (v01);
+    \draw[plaquette] (v01) -- (v00);
+\end{tikzpicture}
+\caption{$\mathbf{U}(x)$ を定義する微小な正方形の経路。$x \to x+\epsilon\hat{1} \to x+\epsilon\hat{1}+\epsilon\hat{2} \to x+\epsilon\hat{2} \to x$ と反時計回りに一周し、各辺の comparator を掛け合わせる。}
+\label{fig:plaquette}
+\end{figure}
+\eqref{comparator}より、閉じた経路に沿って comparator を掛け合わせると両端の位相 $e^{\pm i\alpha(x)}$ が打ち消し合うので、このように定義した$\mathbf{U}(x)$はゲージ不変量である。
+各辺に\eqref{U exp}を代入すると、$\mathbf{U}(x)$は次のように$A_\mu$で表される。
+\begin{align}
+    \mathbf{U}(x) = \exp \biggl\{ &-i\epsilon e \bigl[ -A_2(x + \tfrac{\epsilon}{2}\hat{2}) - A_1(x + \tfrac{\epsilon}{2}\hat{1} + \epsilon\hat{2}) \\
+    &\qquad + A_2(x + \epsilon\hat{1} + \tfrac{\epsilon}{2}\hat{2}) + A_1(x + \tfrac{\epsilon}{2}\hat{1}) \bigr] + \mathcal{O}(\epsilon^3) \biggr\}.
+\end{align}
+この表式を$\epsilon$に対する冪で展開すると、次のようになる。
+\begin{align}
+    \mathbf{U}(x) &= \exp\Bigl\{ -i\epsilon e \Bigl[ -\Bigl(A_2 + \tfrac{\epsilon}{2}\partial_2 A_2\Bigr) - \Bigl(A_1 + \tfrac{\epsilon}{2}\partial_1 A_1 + \epsilon\,\partial_2 A_1\Bigr) \\
+    &\qquad\qquad + \Bigl(A_2 + \epsilon\,\partial_1 A_2 + \tfrac{\epsilon}{2}\partial_2 A_2\Bigr) + \Bigl(A_1 + \tfrac{\epsilon}{2}\partial_1 A_1\Bigr) \Bigr] + \mathcal{O}(\epsilon^3) \Bigr\} \\
+    &= \exp\Bigl\{ -i\epsilon^2 e \bigl(\partial_1 A_2(x) - \partial_2 A_1(x)\bigr) + \mathcal{O}(\epsilon^3) \Bigr\} \\
+    &= \exp\Bigl\{ -i\epsilon^2 e F_{12}(x) + \mathcal{O}(\epsilon^3) \Bigr\}\\
+    &=1-i\epsilon^2 e F_{12}(x) + \mathcal{O}(\epsilon^3)
+\end{align}
+ここで 1 行目の $A_\mu$ とその微分はすべて点 $x$ で評価している。
+$A_\mu$ の 0 次の項と $\frac{\epsilon}{2}\partial_1 A_1,\ \frac{\epsilon}{2}\partial_2 A_2$ はすべて打ち消し合い、反時計回りの回転に対応する $\partial_1 A_2 - \partial_2 A_1$ だけが残る。また、ここで$F_{\mu\nu}=\partial_\mu A_\nu - \partial_\nu A_\mu$ である。
+\\
+$\mathbf{U}$のゲージ不変性から$F_{12}$もゲージ不変量であることがわかる。よって、このような$F$がラグランジアンの中に入ってくることが予想できるであろう。他の例として、$A_\mu A^\mu$のようなmass termを考えてみる。するとこれはゲージ変換に対して不変ではないことがわかる。すなわち、質量項はゲージ不変性を破る。
+\\
+この$F_{\mu\nu}$は実は共変微分からも構成することができる。
+そのために次のようなものを考えてみよう。
+\begin{align}
+    [D_\mu, D_\nu] \psi = (\partial_\mu + i e A_\mu)(\partial_\nu + i e A_\nu) \psi - (\partial_\nu + i e A_\nu)(\partial_\mu + i e A_\mu) \psi
+\end{align}
+ここで $D_\mu = \partial_\mu + i e A_\mu$ は前に定義した共変微分である。計算すると、次のようになる。
+\begin{align}
+    [D_\mu, D_\nu] \psi = i e (\partial_\mu A_\nu - \partial_\nu A_\mu) \psi = i e F_{\mu\nu} \psi.
+\end{align}
+交換子とは1周の経路の差である。
+また、$F_{\mu\nu}$が最初に登場した時も、微小な正方形の経路に沿った comparator の積として現れた。すなわち、$F_{\mu\nu}$は局所的な回転や曲率を表す量であり、共変微分の交換子としても同様に現れる。
+\\
+以上の議論からmass dimension 4 のラグランジアンには次のような項が許されていることがわかる。
+\begin{align}
+    \mathcal{L}_{4}=\overline{\psi} (i \gamma^\mu D_\mu - m) \psi - \frac{1}{4} F_{\mu\nu} F^{\mu\nu}-c\epsilon^{\mu\nu\rho\sigma} F_{\mu\nu} F_{\rho\sigma}
+\end{align}
+最後の項はトポロジカルな項であり、離散的な対称性であるPおよびT対称性に対して破れる。
+これらの対称性が成り立っている場合は、最後の項は取り除かれてしまう。
+そうなると、このラグランジアンに含まれるパラメータは2つだけであり、質量 $m$ と結合定数 $e$ である。
+\\
+この節でやったことをまとめる。ゲージ不変性から考えると電磁気におけるベクトルポテンシャルが含まれていなければならない。
+
+\subsection{The Yang-Mills Lagrangian}
+上ではU(1)ゲージ理論について考えていたが、ここではより一般なゲージ理論について考えていきたい。
+\\
+まずO(3)やSU(2)のような三次元の回転群に対してゲージ変換を考えてみよう。
+まず、このdoubletから始めてみよう。
+\begin{align}
+    \psi = \begin{pmatrix} \psi_1(x) \\ \psi_2(x) \end{pmatrix} \, ,
+\end{align}
+この2成分スピノルが次のように変換される。
+\begin{align}
+    \psi \to \exp(i\alpha^i\frac{\sigma^i}{2}) \psi,
+\end{align}
+ここで$\sigma^i$はパウリ行列であり、$\alpha^i(x)$は局所的な回転角である。この変換に対して不変なラグランジアンを構成する。
+\\
+U(1)gauge理論の場合と同じように局所的な変換に格上げをする。
+\begin{align}
+    \psi(x)\to V(x)\psi(x),\quad V(x) = \exp(i\alpha^i(x)\frac{\sigma^i}{2})\label{local SU(2) transformation}
+\end{align}
+この3次元の直交した回転群は非可換である。
+前節のような電磁気学に対してはアーベル群であったが、
+より一般にはnon-Abelianなゲージ群を考えることになる。\\
+\eqref{local SU(2) transformation}
+式に対して共変微分を導入する必要がある。すなわち、次のように定義する。
+もう一度、微分のcomparator について考えよう。
+いま、$\psi$が2成分であることを考えると
+$U(y,x)$は$2\times 2$の行列である。
+前節と同じようにcomparatorは次のように変換されるものとして定義する。
+\begin{align}
+    U(y,x) \to V(y) U(y,x) V^\dagger(x)
+\label{SU(2)comparator}
+\end{align}
+同一点で1になること、$U$がunitaryなものであることに気をつけて、生成子である$\mathfrak{su}(2)$を用いて次のようにかける。
+\begin{align}
+    U(x+\epsilon n,x)=1+ig\epsilon n^\mu A_\mu^i(x) \frac{\sigma^i}{2} + \mathcal{O}(\epsilon^2)
+    \label{SU(2) infintesimal}
+\end{align}
+これにより、共変微分は次のようにかける。
+\begin{align}
+    D_\mu=\partial_\mu - i g A_\mu^i(x) \frac{\sigma^i}{2}\label{covariant derivative}
+\end{align}
+$i$が3つのパウリ行列に対応していることに注意する。
+\\
+次に$A^i$の変換則を見たい。そのために
+\eqref{SU(2) infintesimal}式を用いて
+\eqref{SU(2)comparator}式に代入すると、次を得る。
+\begin{align}
+  1+ig\epsilon n^\mu A_\mu^i\frac{\sigma^i}{2}\to V(x+\epsilon n) \left(1+ig\epsilon n^\mu A_\mu^i\frac{\sigma^i}{2}\right) V^\dagger(x)
+\end{align}
+右辺を$\epsilon$の1次オーダーで展開する。
+\begin{align}
+    V(x+\epsilon n)V^\dagger(x)=&\qty[\qty(1+\epsilon n^\mu\frac{\partial}{\partial x^\mu}+\mathcal{O}(\epsilon^2))V(x)]V^\dagger(x) \notag\\
+    =& 1 + \epsilon n^\mu \partial_\mu V(x) V^\dagger(x) + \mathcal{O}(\epsilon^2)\\
+   =& 1-\epsilon n^\mu V(x)\,\partial_\mu V^\dagger (x)+\mathcal{O}(\epsilon^2)
+\end{align}
+逆にこれに対応するように$A_\mu$が変換すると考える。
+この余分に出てきた項も含めて、$A$が適切に変換するようにする。
+\begin{align}
+   A^i_\mu\frac{\sigma^i}{2}\to A'^i_\mu\frac{\sigma^i}{2} = V(x)\qty(A^i_\mu\frac{\sigma^i}{2})V^\dagger(x) + \frac{i}{g} V(x)\,\partial_\mu V^\dagger(x) \,
+   \label{SU(2) gauge transformation}
+\end{align}
+つまりこのように$A_\mu$が変換することによって、共変微分$D_\mu$が局所SU(2)変換に対して不変となる。
+ここで$V^\dagger(x)=\exp(-i\alpha^i\frac{\sigma^i}{2})$である。無限小変換を考えて、$\alpha$の1次までで展開をすると、次を得る。
+\begin{align}
+    A^i_\mu\frac{\sigma^i}{2}\to A^i_\mu\frac{\sigma^i}{2} + \frac{1}{g} \partial_\mu \alpha^i \frac{\sigma^i}{2} + i\qty[\alpha^i\frac{\sigma^i}{2},A_\mu^j\frac{\sigma^j}{2} ] + \mathcal{O}(\alpha^2)
+\end{align}
+今$\sigma$は$2\times 2$のパウリ行列であるため、非可換であることに注意する。
+以上全てから、$D_\mu\psi$は局所SU(2)変換に対して次のように変換することがわかる。(というよりこうなるように定義していったという方が適切であろう。)
+\begin{align}
+    D_\mu \psi &\to \left( \partial_\mu - ig A_\mu^i \frac{\sigma^i}{2} - i(\partial_\mu \alpha^i)\frac{\sigma^i}{2} + g \left[ \alpha^i \frac{\sigma^i}{2}, A_\mu^j \frac{\sigma^j}{2} \right] \right) \left( 1 + i\alpha^k \frac{\sigma^k}{2} \right) \psi \nonumber \\
+    &= \left( 1 + i\alpha^i \frac{\sigma^i}{2} \right) D_\mu \psi,
+\end{align}
+\begin{note}
+この計算を $\alpha$ の 1 次まで確認する。簡単のため $\alpha\equiv\alpha^i\frac{\sigma^i}{2}$, $A_\mu\equiv A^i_\mu\frac{\sigma^i}{2}$ と行列で書く（積の順序に注意）。
+1 行目の右辺を項ごとに展開すると
+\begin{align*}
+    \partial_\mu\qty[(1+i\alpha)\psi] &= (1+i\alpha)\,\partial_\mu\psi + i(\partial_\mu\alpha)\psi,\\
+    -igA_\mu(1+i\alpha)\psi &= -igA_\mu\psi + gA_\mu\alpha\,\psi,\\
+    -i(\partial_\mu\alpha)(1+i\alpha)\psi &= -i(\partial_\mu\alpha)\psi + \mathcal O(\alpha^2),\\
+    g[\alpha,A_\mu](1+i\alpha)\psi &= g\alpha A_\mu\psi - gA_\mu\alpha\,\psi + \mathcal O(\alpha^2)
+\end{align*}
+となる。これらを足すと、$\pm i(\partial_\mu\alpha)\psi$ と $\pm gA_\mu\alpha\,\psi$ が打ち消し合い
+\[
+    (1+i\alpha)\,\partial_\mu\psi - igA_\mu\psi + g\alpha A_\mu\psi + \mathcal O(\alpha^2)
+\]
+が残る。一方、2 行目の右辺は
+\[
+    (1+i\alpha)(\partial_\mu-igA_\mu)\psi = (1+i\alpha)\,\partial_\mu\psi - igA_\mu\psi + g\alpha A_\mu\psi + \mathcal O(\alpha^2)
+\]
+であり、両者は一致する。$\psi$ の微分から出る $i(\partial_\mu\alpha)\psi$ を $A$ の変換の $\frac1g\partial_\mu\alpha$ 項が、$A_\mu$ と $\alpha$ の順序の違いを交換子の項が、それぞれ打ち消している。
+\end{note}
+よって共変微分が$\psi$と同じように局所SU(2)変換に対して変換することが確認できる。
+\\
+共変微分を用いることで、最も一般的な$\psi$も関わるゲージ不変な量を作ることができる。
+しかし、ここでは$A$の運動項、つまり$\psi$の入らない項を作りたい。
+そのために電磁気の場合と同様に、共変微分の交換子をとる。
+\begin{align}
+    [D_\mu,D_\nu]\psi(x)\to V(x)[D_\mu,D_\nu]\psi(x)
+\end{align}
+と局所SU(2)変換に対して共変的に変換することがわかる。
+交換子の部分は\eqref{covariant derivative}式により、単なる微分だけでなく新しい特徴があった。生成子の部分は交換関係で消えるようなものである。そこで次のように書き、$F_{\mu\nu}^i$を定義する。
+\begin{align}
+    [D_\mu,D_\nu] = -ig F_{\mu\nu}^i \frac{\sigma^i}{2}
+\end{align}
+実際に代入すると次のような表示をえる。
+\begin{align}
+    F_{\mu\nu}^i\frac{\sigma^i}{2}=\partial_\mu A_\nu^i\frac{\sigma^i}{2}-\partial_\nu A_\mu^i\frac{\sigma^i}{2}-ig\left[A_\mu^i\frac{\sigma^i}{2},A_\nu^j\frac{\sigma^j}{2}\right]
+\end{align}
+ここで、パウリ行列の交換関係
+\begin{align}
+    [\sigma^i, \sigma^j] = 2i \epsilon^{ijk} \sigma^k
+\end{align}
+を用いることで、$F_{\mu\nu}^i$は次のように書ける。
+\begin{align}
+    F_{\mu\nu}^i = \partial_\mu A_\nu^i - \partial_\nu A_\mu^i + g \epsilon^{ijk} A_\mu^j A_\nu^k
+\end{align}
+この$F_{\mu\nu}^i$は、場の強さテンソルであり、非可換ゲージ理論における電磁場テンソルに相当するものである。
+また、ゲージ変換に対して次のように変換する。
+\begin{align}
+    F_{\mu\nu}^i \frac{\sigma^i}{2} \to V(x) F_{\mu\nu}^i \frac{\sigma^i}{2} V^\dagger(x)
+\end{align}
+無限小ゲージ変換に対する場の強さテンソルの変換則は次のようになる。
+\begin{align}
+    F_{\mu\nu}^i \frac{\sigma^i}{2} \to F_{\mu\nu}^i \frac{\sigma^i}{2} + \qty[i\alpha^j \frac{\sigma^j}{2}, F_{\mu\nu}^i \frac{\sigma^i}{2}]
+\end{align}
+
+このように場の強さテンソルは、非可換ゲージにおいてはもはやgauge 不変ではなく、ゲージ変換に従って共変的に変換する量である。しかし、ここからgauge不変な量を作り出すのはそれほど難しいことではなく、
+
+\begin{align}
+    \mathcal{L}=-\frac{1}{2}\tr\qty[\qty(F_{\mu\nu}^i\frac{\sigma^i}{2})^2]
+    =-\frac{1}{4} (F_{\mu\nu}^i )^2
+\end{align}
+\begin{note}
+    最後の書き換えを確認する。
+$\operatorname{tr}(\sigma^i\sigma^j)=2\delta^{ij}$ より
+\[
+    \operatorname{tr}\Big[\Big(F^i_{\mu\nu}\frac{\sigma^i}{2}\Big)^2\Big]=F^i_{\mu\nu}F^{j\,\mu\nu}\cdot\frac{2\delta^{ij}}{4}=\frac12F^i_{\mu\nu}F^{i\,\mu\nu}
+\]
+であり、これに $-\frac12$ を掛けると $-\frac14(F^i_{\mu\nu})^2$ になる。
+\end{note}
+これはgauge不変な項であり、電磁気の場合と異なりラグランジアンに$A_\mu^i$の3次や4次の項が自然に現れる。
+このラグランジアンは非自明な相互作用を記述しており、Yang-Mills
+理論と呼ばれる。
+\\
+以上より、ヤン・ミルズ理論におけるラグランジアンを書き下すと次のようになる。
+\begin{align}
+    \mathcal{L}=\overline{\psi} (i \gamma^\mu D_\mu - m) \psi - \frac{1}{4} F_{\mu\nu}^i F^{i\,\mu\nu}
+\end{align}
+このラグランジアンはQEDと同じように2つのパラメータによっている、ひとつはゲージ結合定数 $g$ であり、もうひとつはフェルミオンの質量 $m$ である。\\
+このラグランジアンの変分を考えると、運動方程式を求めることができる。
+QEDと同じようにDirac方程式とゲージ場の変分で得られる方程式が得られる。
+後者は
+\begin{align}
+    \partial^\mu F_{\mu\nu}^i + g \epsilon^{ijk} A^{j\,\mu} F_{\mu\nu}^k =-g\overline{\psi} \gamma_\nu \frac{\sigma^i}{2} \psi
+\end{align}
+\begin{note}
+この式を作用の変分から導出しておく。$t^i=\sigma^i/2$ とし、$A_\mu=A^i_\mu t^i$, $F_{\mu\nu}=F^i_{\mu\nu}t^i$ を行列のまま扱う。
+随伴表現の共変微分を $D_\mu X=\partial_\mu X-ig[A_\mu,X]$ と書くと、$F_{\mu\nu}=\partial_\mu A_\nu-\partial_\nu A_\mu-ig[A_\mu,A_\nu]$ の変分は
+\[
+    \delta F_{\mu\nu}=\qty(\partial_\mu\delta A_\nu-ig[A_\mu,\delta A_\nu])-\qty(\partial_\nu\delta A_\mu-ig[A_\nu,\delta A_\mu])=D_\mu\delta A_\nu-D_\nu\delta A_\mu
+\]
+となる。$\mathcal L_A=-\frac12\tr(F_{\mu\nu}F^{\mu\nu})$ と $F$ の反対称性から
+\[
+    \delta S_A=-\int d^4x\,\tr\qty(F^{\mu\nu}\delta F_{\mu\nu})=-2\int d^4x\,\tr\qty(F^{\mu\nu}D_\mu\delta A_\nu)=2\int d^4x\,\tr\qty((D_\mu F^{\mu\nu})\,\delta A_\nu)
+\]
+である。最後の等号（共変微分の部分積分）を詳しく見る。$D_\mu\delta A_\nu$ を微分の部分と交換子の部分に分けると
+\[
+    \tr\qty(F^{\mu\nu}D_\mu\delta A_\nu)=\underbrace{\tr\qty(F^{\mu\nu}\partial_\mu\delta A_\nu)}_{(\mathrm{a})}\;\underbrace{-\,ig\tr\qty(F^{\mu\nu}[A_\mu,\delta A_\nu])}_{(\mathrm{b})}
+\]
+である。(a) は通常の部分積分で
+\[
+    (\mathrm{a})=\partial_\mu\tr\qty(F^{\mu\nu}\delta A_\nu)-\tr\qty((\partial_\mu F^{\mu\nu})\,\delta A_\nu)
+\]
+となる。(b) では交換子を開き、2 項目にトレースの巡回性 $\tr(F\,\delta A\,A)=\tr(A\,F\,\delta A)$ を使って $\delta A_\nu$ を右端にそろえる：
+\begin{align*}
+    \tr\qty(F^{\mu\nu}[A_\mu,\delta A_\nu])
+    &=\tr\qty(F^{\mu\nu}A_\mu\,\delta A_\nu)-\tr\qty(F^{\mu\nu}\,\delta A_\nu\,A_\mu)\\
+    &=\tr\qty(F^{\mu\nu}A_\mu\,\delta A_\nu)-\tr\qty(A_\mu F^{\mu\nu}\,\delta A_\nu)
+    =-\tr\qty([A_\mu,F^{\mu\nu}]\,\delta A_\nu).
+\end{align*}
+つまり $\delta A_\nu$ に掛かっていた交換子が、$F$ に掛かる交換子に（符号を変えて）移る。これは (a) で微分が $\delta A$ から $F$ に（符号を変えて）移るのと同じ形である。(a) と (b) を合わせると
+\[
+    \tr\qty(F^{\mu\nu}D_\mu\delta A_\nu)
+    =\partial_\mu\tr\qty(F^{\mu\nu}\delta A_\nu)-\tr\qty(\qty(\partial_\mu F^{\mu\nu}-ig[A_\mu,F^{\mu\nu}])\,\delta A_\nu)
+    =\partial_\mu\tr\qty(F^{\mu\nu}\delta A_\nu)-\tr\qty((D_\mu F^{\mu\nu})\,\delta A_\nu)
+\]
+となり、表面項 $\partial_\mu(\cdots)$ を落とせば上の最後の等号が得られる。
+一方、フェルミオン部分は $\bar\psi i\gamma^\mu D_\mu\psi\supset g\bar\psi\gamma^\mu A_\mu\psi$ なので
+\[
+    \delta S_\psi=g\int d^4x\,\bar\psi\gamma^\nu t^i\psi\,\delta A^i_\nu
+\]
+となる。$\delta A_\nu=\delta A^i_\nu t^i$ と $2\tr(Xt^i)=X^i$ を使うと
+\[
+    \delta S=\int d^4x\,\qty[(D_\mu F^{\mu\nu})^i+g\bar\psi\gamma^\nu t^i\psi]\delta A^i_\nu=0
+\]
+が任意の $\delta A^i_\nu$ について成り立つので、$(D_\mu F^{\mu\nu})^i=-g\bar\psi\gamma^\nu t^i\psi$ を得る。
+成分で書くと、$-ig[A_\mu,F^{\mu\nu}]=-ig\cdot i\epsilon^{jkl}A^j_\mu F^{k\,\mu\nu}t^l$ より
+\[
+    (D_\mu F^{\mu\nu})^i=\partial_\mu F^{i\,\mu\nu}+g\epsilon^{ijk}A^j_\mu F^{k\,\mu\nu}
+\]
+であり、添字 $\nu$ を下げれば上の式になる。
+\end{note}
+
+更なる一般化を行う。
+$n\times n$のunitary行列の$V$で表される変換を考える。
+n成分を並べたような$\psi(x)$を考える。
+\begin{align}
+    \psi(x) &\to V(x)\psi(x),\\
+    \bar\psi(x) &\to \bar\psi(x)V^\dagger(x).
+\end{align}
+$V(x)$は基本表現のエルミート行列を生成子として用いて、次のように展開することができる。
+\begin{align}
+    V(x)=1+i\alpha^a(x)T^a+\mathcal{O}(\alpha^2)
+\end{align}
+ここで、出てきた生成子とは一般に次のような構造を持つとする。
+\begin{align}
+    [T^a,T^b]=if^{abc}T^c
+\end{align}
+ここで $f^{abc}$ はリー代数の構造定数である。ここで一般に$f^{abc}$ は完全反対称であるとすると便利である。これがいつでも成り立つことは15.4節で示す。
+\\
+共変微分は\eqref{covariant derivative}式の$\frac{\sigma}{2}$を$t^a$に置き換えた形になる。
+\begin{align}
+    D_\mu\psi=\partial_\mu\psi-igA^a_\mu t^a\psi
+\end{align}
+という表式を持つ。無限小ゲージ変換に対する$\psi$と$A$の変化は次のようになる。
+\begin{align}
+    \psi &\to (1 + i\alpha^a t^a)\psi; \\
+    A_\mu^a &\to A_\mu^a + \frac{1}{g}\partial_\mu \alpha^a + f^{abc} A_\mu^b \alpha^c.
+\end{align}
+ベクトル場のゲージ変換は有限変換において、次のような性質を持つはずである。
+\begin{align}
+    A_\mu^a(x) t^a \to V(x) \left( A_\mu^a(x) t^a + \frac{i}{g} \partial_\mu \right) V^\dagger(x).
+\end{align}
+これはまさしく共変微分のゲージ変換に対する応答である。
+\\
+場の強さテンソルは次のように定義されている。
+\begin{align}
+    [D_\mu,D_\nu] = -ig F_{\mu\nu}^a t^a
+\end{align}
+具体的に$F_{\mu\nu}^a$は次のように書ける。
+\[
+    F_{\mu\nu}^a = \partial_\mu A_\nu^a - \partial_\nu A_\mu^a + g f^{abc} A_\mu^b A_\nu^c
+\]
+場の強さテンソルは、ゲージ変換に対して次のように変換する。
+\begin{align}
+    F_{\mu\nu}^a\to F_{\mu\nu}^a -f^{abc}\alpha^b F_{\mu\nu}^c 
+\end{align}
+\begin{note}
+これを確認しておこう。$A$ の変換則を代入して交換子を直接計算するより、共変微分を $V$ と $V^\dagger$ で挟む方が簡単である。
+共変微分は任意の $\psi$ に対して $D'_\mu(V\psi)=V(D_\mu\psi)$ と変換するように作ったので、$\psi$ に作用する演算子として
+\[
+    D'_\mu = V D_\mu V^\dagger
+\]
+が成り立つ（$V^\dagger V=1$）。すると交換子は
+\[
+    [D'_\mu,D'_\nu]=V D_\mu V^\dagger V D_\nu V^\dagger - V D_\nu V^\dagger V D_\mu V^\dagger = V[D_\mu,D_\nu]V^\dagger
+\]
+となる。両辺は $\psi$ の微分を含まない掛け算の行列 $-igF_{\mu\nu}$ なので、
+\[
+    F'^a_{\mu\nu}t^a = V\qty(F^a_{\mu\nu}t^a)V^\dagger
+\]
+が有限変換で成り立つ。$A$ と違って $\partial_\mu V$ の項が出てこないのは、$[D_\mu,D_\nu]$ からは微分が消えているためである。
+無限小変換 $V=1+i\alpha^bt^b$ では、$[t^b,t^c]=if^{bca}t^a$ と $f^{bca}=f^{abc}$ を使って
+\[
+    F'^a_{\mu\nu}t^a = F^a_{\mu\nu}t^a + i\alpha^bF^c_{\mu\nu}[t^b,t^c] = F^a_{\mu\nu}t^a - f^{abc}\alpha^bF^c_{\mu\nu}\,t^a
+\]
+となり、$F^a_{\mu\nu}\to F^a_{\mu\nu}-f^{abc}\alpha^bF^c_{\mu\nu}$ を得る。
+これは $b\leftrightarrow c$ を入れ替えれば $+f^{abc}F^b_{\mu\nu}\alpha^c$ であり、$A^a_\mu$ の変換の最後の項 $f^{abc}A^b_\mu\alpha^c$ と同じ形になっている。
+\end{note}
+
+\subsection{The Gauge-Invariant Wilson Loop}
+
+前節ではcomparator$U(y,x)$というものを導入し、これはフェルミオンのゲージを$x$から$y$まで平行移動させる役割を持つことを述べた。ここまでは$y$と$x$が無限小に離れているものとして考えてきた。
+しかし、$y$と$x$が有限に離れている場合でも、同様にcomparatorを考えることは有用である。
+\\
+アーベル群の場合に戻り、comparatorの積で
+ある$\mathbf{U}$は小さい正方形の周りを一周するcomparatorの積として定義される。
+最終的には1周して戻ってくるものの、自明なものにならず$F_{\mu\nu}$に対応する有限な位相因子を持つ。これは特別な結論である。
+例えば、$x$と$y$が有限の距離離れており、
+その間の経路を考える。
+\\
+ここでは前々節での議論の流れを逆にして考える。
+つまり、接続という$A^\mu$で表されるものがあり、これの関数として、comparatorを構成することができる。
+具体的には
+\begin{align}
+    U_P(z,y)=\exp\left[-ie\int_y^z A_\mu(x) dx^\mu \right]
+\end{align}
+という表式である。$P$は$y$から$z$までの経路を示す。これをWilson lineと呼ぶ。
+\begin{note}
+    このように構成したWilson lineが変換則を満たすことを確認してみよう。ゲージ変換に対して
+    \[
+        A_\mu \to A_\mu - \frac{1}{e} \partial_\mu \alpha
+    \]
+    を代入すると、指数の肩に余分に加わる項は
+    \[
+        -ie\int_y^z \qty(-\frac{1}{e}\partial_\mu\alpha(x))dx^\mu = i\int_y^z d\alpha = i\qty(\alpha(z)-\alpha(y))
+    \]
+    となる。$\partial_\mu\alpha\,dx^\mu=d\alpha$ は経路に沿った $\alpha$ の全微分なので、その線積分は経路 $P$ によらず両端の値の差だけで決まる。よって
+    \[
+        U_P(z,y) \to e^{i\alpha(z)} U_P(z,y) e^{-i\alpha(y)}
+    \]
+    が得られる。これにより、Wilson lineは両端の点でのゲージ変換にだけ応答することがわかる。
+    なお、これはアーベル群の場合の議論である。非可換の場合は $A_\mu=A^a_\mu t^a$ が異なる点どうしで可換でないため、指数を経路順序積 $\mathrm{P}\exp$ で定義する必要があり、変換則も $A$ の変換に含まれる交換子の項まで込めて示す必要がある。
+\end{note}
+ここで注目するべきはWilson lineは経路に依存する量になっていることである。
+もし、経路が閉経路のものであれば、それはWilson loopと
+呼ばれる量になる。
+\begin{align}
+    U_P(y,y)=\exp\qty[-ie\oint_Pd x^\mu A_\mu(x)]
+\end{align}
+この量は$A_\mu$に対する非自明な関数ではあるが、その構成からgauge不変であることが明確である。
+これをさらに深くみるため、ストークスの定理を用いて、書き換える。
+\begin{align}
+    U_P(y,y)=\exp\qty[-i\frac{e}{2}\int_{\Sigma}d\sigma^{\mu\nu}F_{\mu\nu}]
+\end{align}
+$\Sigma$は閉経路$P$で囲まれる面であり、$d\sigma^{\mu\nu}$はその面素である。ストークスの定理により、閉曲線に沿った線積分は、その曲線で囲まれる面積に沿った場の積分に書き換えられる。Wilson loopはgauge invariantであることから、場の強さ$F_{\mu\nu}$の変換に依存せず、物理的に意味のある量となる。この議論から$A_\mu$に関連するgauge不変なものは$F_{\mu\nu}$を用いて構成される量であることがわかる。
+\\
+これを非可換ゲージ理論に拡張する。
+しかし、ここで非可換にしたことにより微妙な問題が生じる。
+各点で$A_\mu=A_\mu^a t^a$が非可換であるため、Wilson lineの指数の中での積の順序が重要になる。したがって、非可換ゲージ理論ではWilson lineを経路順序積として定義する必要がある。\\
+$s$という経路$P$をパラメータ化するものを考え$x=y$の時$s=0$、$x=z$の時$s=1$とする。このときWilson lineは経路順序積として
+\begin{align}
+    U_P(z,y) = \mathrm{P} \exp\left[-ie \int_0^1 ds \frac{dx^\mu}{ds} A_\mu(x(s)) \right]\label{Wilson line}
+\end{align}
+と定義される。ここで$\mathrm{P}$はpath orderingを意味し、$s$の増加する順に指数の中の積を並べることを示す。
+これは時間順序積と同じようなもので、あの時と同様に、次の微分方程式を満たす。
+\begin{align}
+    \frac{d}{ds} U_P(x(s),y) = -ie \frac{dx^\mu}{ds} A_\mu(x(s)) U_P(x(s),y), \quad U_P(y,y)=1
+\end{align}
+\eqref{Wilson line}式のように定義したものが、非可換ゲージの場合でも
+Wilson lineがcomparatorの変換則を満たしていることを確認してみよう。
+
+
+
+
+
+
+
+
+
+
+% 本文に \cite が 1 つもないと BibTeX がエラーを出すので、引用を書くまでコメントアウト
+% \bibliographystyle{unsrturl}
 
 % Zoteroから出力した .bib ファイルの名前（拡張子 .bib は不要）
-\bibliography{マイライブラリ}
+% \bibliography{マイライブラリ}
 \end{document}
